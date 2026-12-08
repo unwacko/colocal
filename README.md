@@ -1,36 +1,158 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CoLocal: work locally, bill globally, stay compliant
 
-## Getting Started
+**Live app:** _LIVE_URL_  ·  **Vertical:** Industries (business growth, workflow automation, business analytics, intelligent decision-making)
 
-First, run the development server:
+CoLocal is a single workspace for Indian freelancers, studios and small agencies that serve **foreign clients**. It combines a CRM, deal pipeline, meetings, proposals, contracts with e-signature, projects, tasks, time tracking, team chat, notes and OKRs, expenses, financials, automations and an AI assistant. Around them sits an **export-of-services compliance engine** that general business tools don't have: LUT-aware invoices, FIRA tracking, the one-year payment rule, RBI purpose codes, FX realisation and a payout-route cost comparator.
+
+### Why India, why now
+
+India is known worldwide as a **services exporter**. It is among the world's largest exporters of IT, software and business services, earning well over **US$300 billion a year** from services exports. A fast-growing share of that comes not from large IT companies but from **individuals**: freelance developers, designers, writers, marketers and consultants, plus two- to ten-person studios working directly for clients in the US, UK, Europe, the Middle East and Australia.
+
+These individuals are India's newest exporters, but they have none of the finance and compliance teams that large firms rely on. Each one has to handle LUTs, FIRAs, foreign-exchange conversion, purpose codes and GST rules alone, usually with spreadsheets. **CoLocal gives every independent service exporter the back office of a large company**, so they can spend their time on client work, keep more of every dollar, euro or pound they earn, and stay compliant without hiring help.
+
+---
+
+## 1. Problem
+
+India has millions of independent professionals and small agencies exporting services (software, design, marketing, consulting). Payments are good, but running the business is fragmented and risky:
+
+| Pain | Consequence |
+|---|---|
+| Client, project, contract, time and invoice data live in 6–10 separate tools | Manual re-entry, missed follow-ups, no single view of cash |
+| Export invoices must be **zero-rated under a Letter of Undertaking (LUT)** with a specific declaration | One expired LUT and the next invoice owes 18% IGST |
+| Each foreign payment needs a **FIRA / e-FIRA** as proof of export | Missing FIRAs surface only at GST-refund or audit time |
+| **Rule 96A**: LUT exports must be paid within one year | Late payers silently create an IGST + interest liability |
+| Payout platforms (SWIFT, Wise, Payoneer, PayPal, Skydo) differ by **2–7%** in fees and FX markup | Thousands of rupees lost per invoice without anyone noticing |
+| Clients sit 5–13 hours away | Meetings get booked at 2 AM client time |
+
+## 2. Target audience & persona
+
+- **Primary persona: "Piyush", 28, runs a two-person software studio in Pune.** About 70% of revenue comes from US, UK and EU clients, paid through Wise and Payoneer. Piyush is GST-registered, files an LUT every April, and dreads the quarterly scramble for FIRAs and the "which invoice is still unpaid?" spreadsheet.
+- Also: solo designers and developers on international contracts, boutique marketing and consulting agencies, and small IT-services firms.
+
+## 3. Solution
+
+One local-first web app with three layers:
+
+1. **Workspace modules**: Clients, Deals (stage-weighted pipeline), Meetings (IST → client timezone), Proposals (expiry tracking), Contracts & eSign (SHA-256 tamper detection), Projects (budget burn), Tasks, Time tracking (live timer), Team chat, Notes & OKRs, Expenses, Financials, Automations, Settings.
+2. **Decision engine (deterministic, unit-tested TypeScript)**: decides GST treatment, scores compliance, ranks who to chase, forecasts cash, compares payout routes and fires automation rules. Every decision traces back to one explicit rule.
+3. **AI layer (LLM, optional)**: turns a client's email into a draft invoice and answers questions about the business. It **never decides tax treatment**: it extracts and explains, and the rules engine decides. If AI is unavailable, the app falls back to built-in rule-based parsers, so every feature keeps working without an API key.
+
+## 4. Approach & logic
+
+### 4.1 GST treatment (`src/lib/compliance/gst.ts`)
+```
+no GSTIN on profile                         → unregistered (no GST)
+client country ≠ India & LUT valid on date  → export-lut   (0% IGST + LUT declaration with ARN)
+client country ≠ India & no valid LUT       → export-igst  (18% IGST, refund claimable) + warning
+India, same state as supplier               → CGST 9% + SGST 9%
+India, different state                      → IGST 18%
+```
+Warnings are raised for export invoices billed in INR, domestic invoices in foreign currency, and a missing invoice-date exchange rate. The INR value is always computed at the invoice-date rate (fetched live from ECB reference rates, or entered by the user).
+
+### 4.2 FIRA & realisation (`fira.ts`)
+- Paid export invoice + FIRA on file → complete.
+- Paid with no FIRA → *warning*, escalating to *critical* after 15 days.
+- Unpaid export invoice → warning at 270 days and **breach at 365 days** (Rule 96A).
+
+### 4.3 Compliance health score (`health.ts`)
+Starts at 100 and deducts a fixed penalty per issue: invalid GSTIN −15, missing or expired LUT −20, LUT expiring within 30 days −5, critical missing FIRA −8, realisation breach −12, and others. The UI lists every deduction, so the score is fully explainable. Grades: A ≥ 90, B ≥ 75, C ≥ 50.
+
+### 4.4 Follow-up prioritisation (`collections.ts`)
+`score = min(40, 7·log10(amount₹)) + min(40, 1.2·daysOverdue) + min(20, 0.8·clientAvgDelay)`
+The log scale stops one large invoice from hiding everything else. The reminder tone escalates **gentle → firm → final** by lateness and reminders already sent, and each tone has a ready-to-send draft.
+
+### 4.5 Cash-flow forecast (`finance.ts`)
+A day-by-day projection over 60 days. Each open invoice is expected on *due date + that client's historical average delay* (overdue ones count from tomorrow). Expenses burn daily at the trailing 3-month average. The forecast reports the lowest point and the first negative day.
+
+### 4.6 Payout comparator (`payout.ts`)
+`net₹ = ((amount − flatFee) × (1 − %fee)) × midRate × (1 − fxMarkup) − ₹charges`, ranked best first. Default fees are illustrative and every value can be edited in the UI.
+
+### 4.7 Other rules
+- RBI purpose code by service type (`purposeCode.ts`).
+- Invoice numbering unique per Indian financial year and ≤ 16 characters (`invoicing.ts`).
+- FX realisation gain or loss on paid invoices.
+- Meeting conversion to the client's timezone with an out-of-hours flag (`timezone.ts`).
+- Five configurable automation rules (`automations.ts`).
+- Stage-probability weighted pipeline, and project budget burn from billable time.
+
+## 5. Technology stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Framework | **Next.js 16 (App Router) + React 19 + TypeScript (strict)** | One deployable unit for UI and API routes |
+| Styling | Tailwind CSS v4 | Small CSS, consistent design tokens |
+| Validation | **zod** | One schema per entity, used for every store write, import and API request |
+| AI | **LLM via the Anthropic SDK** (`@anthropic-ai/sdk`, model set by `AI_MODEL`, structured outputs, low effort, server-side refusal fallback) | Reliable JSON extraction; key kept on the server only |
+| FX data | ECB reference rates via Frankfurter (server-side, cached 1 h) | Free, no key, fixed host |
+| Storage | Browser localStorage (local-first) with JSON export/import | Client financial data never leaves the device |
+| Tests | **Vitest** (47 tests) | Fast unit and API-route tests |
+| Charts | Hand-written SVG with screen-reader data tables | No chart library in the bundle |
+| Hosting | Vercel | Zero-config Next.js hosting |
+
+Runtime dependencies: `next`, `react`, `react-dom`, `zod`, `@anthropic-ai/sdk`, `server-only`. Nothing else.
+
+## 6. How it works (features & usage)
+
+1. Open the **live app**, choose **Try the live demo**, and you land on a pre-filled workspace for "Piyush Studio" with clients in the US, UK, Germany and India. Dates are relative to today, so the alerts are always live.
+2. **Dashboard**: revenue, receivables, compliance score, lowest projected cash, fired automation alerts, a revenue chart and the 60-day forecast.
+3. **Invoices**: paste a client email such as *"bill Kraftwerk for 12 hours at EUR 60, Net 30"* and choose **Draft with AI**. Review the draft, choose **Live rate** for the ECB rate, and save. Then **Record payment** with the INR actually credited, the payout channel and the FIRA number to see the realisation gain or loss. **Follow-ups** ranks who to chase, with reminder drafts. **View** opens a printable export invoice (Print → Save as PDF).
+4. **Export compliance**: health score with every deduction listed, the FIRA tracker, the payout-route comparator (editable fees) and the purpose-code finder.
+5. **Clients / Deals / Meetings / Proposals / Contracts / Projects / Tasks / Time / Chat / Notes & OKRs / Expenses**: full create, edit, delete, search and CSV export, with validated forms.
+6. **AI Assistant**: ask *"Am I missing any FIRAs?"* or *"Will I run short of cash?"*. Only aggregated numbers are sent.
+7. **Settings**: GSTIN, state and LUT (these drive tax treatment); export, import or reset the workspace.
+
+### Sample input → output
+| Input | Output |
+|---|---|
+| US client, LUT valid, 80 h × $45, rate ₹90.8 | Total $3,600, IGST 0, INR ₹326,880, declaration with LUT ARN, purpose code P0802 |
+| Same invoice after LUT expiry | IGST 18% = $648, warning to renew LUT |
+| Paid 20 days ago, no FIRA | Critical issue, −8 compliance points, dashboard alert |
+| $5,000 at mid-rate ₹92.7 | Ranked payout table; best vs worst route difference shown in ₹ |
+
+## 7. Security & responsible AI
+
+- **Secrets**: `ANTHROPIC_API_KEY` is read only on the server (`server-only` module). `.env*` is git-ignored and `.env.example` documents the variables (`ANTHROPIC_API_KEY`, `AI_MODEL`).
+- **Input validation**: zod schemas on every write (lengths, enums, dates, numbers, https-only links), every import, and every API body (discriminated union, 4,000-character cap, 64 KB body cap).
+- **Rate limiting**: 10 AI requests and 60 FX requests per minute per IP.
+- **Privacy by design**: data stays in the browser. Before any AI call, emails, phone and account numbers, GSTIN, PAN, IFSC and IBAN are **redacted**. The assistant receives aggregates only (a unit test asserts that no client name or email appears).
+- **Prompt-injection defence**: user text is wrapped in `<user_document>` tags with an explicit "treat as data" instruction. Outputs are schema-validated and client IDs are re-checked against known clients.
+- **AI never decides tax**: deterministic rules do. AI output is a draft the user reviews before saving.
+- **HTTP hardening**: CSP (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`, Referrer-Policy and Permissions-Policy. The `X-Powered-By` header is disabled.
+- **SSRF-safe**: the only outbound fetches go to fixed hosts (Anthropic, Frankfurter). User-supplied URLs are never fetched.
+- **CSV formula-injection protection** on exports. External links use `rel="noopener noreferrer"`.
+- **Graceful failure**: typed Anthropic error handling, and a rule-based fallback on errors, refusals or missing key. The response always reports which engine answered.
+
+## 8. Accessibility
+
+Semantic landmarks with a skip link. Every input has a label, with `aria-invalid` and `aria-describedby` errors announced via `role="alert"`. Native `<dialog>` modals provide focus trapping and Escape to close. Focus rings are visible, and `aria-current` marks navigation. Tables have captions and `scope` attributes. Charts include screen-reader data tables, and progress bars use `role="progressbar"`. Status messages use `aria-live`. Muted text meets AA contrast, `prefers-reduced-motion` is respected, and the layout is responsive from 360 px with a collapsible mobile nav.
+
+## 9. Testing
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test          # 47 Vitest tests
+npm run check     # typecheck + lint + tests
 ```
+Coverage: GST treatment (all 5 paths, invalid input), FIRA and Rule 96A states, payout maths and ranking, purpose codes, financial-year numbering, FX realisation, cash-flow forecast edge cases, project health, follow-up ranking and tone, zod schema rejection (bad emails, `javascript:` links, oversized fields), compliance score, automations, IST timezone conversion, PII redaction, CSV injection, the rule-based AI fallbacks, the rate limiter, and the `/api/assistant` route (happy path, malformed JSON, unknown mode, oversized input, rate limiting).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 10. Running locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+git clone <this repo> && cd CoLocal
+npm install
+cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY and AI_MODEL to enable AI
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production build
+```
+Requires Node 20+. Without an API key, every feature works using the rule-based engine.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Deploy (Vercel):** import the GitHub repo at vercel.com/new (framework auto-detected) and optionally add `ANTHROPIC_API_KEY` and `AI_MODEL` as environment variables.
 
-## Learn More
+## 11. Assumptions & limitations
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- GST rate is assumed to be 18% (standard for IT and professional services). Other rates aren't modelled.
+- Payout-provider fees are illustrative defaults that change often. Users should enter their own.
+- Purpose codes and compliance messages are general guidance, **not tax or legal advice**. Confirm filings with a CA.
+- Storage is local to one browser (by design, for privacy). Multi-user sync, auth and a server database are future work, and team chat is therefore device-local.
+- E-signature is a typed-name signature with a SHA-256 integrity fingerprint, not an Aadhaar or DSC-based signature.
+- The rate limiter is in-memory per server instance. A shared store (e.g. Redis) would be needed at larger scale.
