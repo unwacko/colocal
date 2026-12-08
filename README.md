@@ -1,5 +1,7 @@
 # CoLocal: work locally, bill globally, stay compliant
 
+[![CI](https://github.com/unwacko/colocal/actions/workflows/ci.yml/badge.svg)](https://github.com/unwacko/colocal/actions/workflows/ci.yml)
+
 **Live app:** https://colocal-india.netlify.app  ·  **Vertical:** Industries (business growth, workflow automation, business analytics, intelligent decision-making)
 
 CoLocal is a single workspace for Indian freelancers, studios and small agencies that serve **foreign clients**. It combines a CRM, deal pipeline, meetings, proposals, contracts with e-signature, projects, tasks, time tracking, team chat, notes and OKRs, expenses, financials, automations and an AI assistant. Around them sits an **export-of-services compliance engine** that general business tools don't have: LUT-aware invoices, FIRA tracking, the one-year payment rule, RBI purpose codes, FX realisation and a payout-route cost comparator.
@@ -86,7 +88,7 @@ A day-by-day projection over 60 days. Each open invoice is expected on *due date
 | AI | **LLM via the Anthropic SDK** (`@anthropic-ai/sdk`, model set by `AI_MODEL`, structured outputs, low effort, server-side refusal fallback) | Reliable JSON extraction; key kept on the server only |
 | FX data | ECB reference rates via Frankfurter (server-side, cached 1 h) | Free, no key, fixed host |
 | Storage | Browser localStorage (local-first) with JSON export/import | Client financial data never leaves the device |
-| Tests | **Vitest** (47 tests) | Fast unit and API-route tests |
+| Tests | **Vitest + Testing Library + axe-core** (58 tests), GitHub Actions CI | Unit, API, UI and automated accessibility tests on every push |
 | Charts | Hand-written SVG with screen-reader data tables | No chart library in the bundle |
 | Hosting | Netlify | Next.js runtime with serverless API routes |
 
@@ -101,6 +103,16 @@ Runtime dependencies: `next`, `react`, `react-dom`, `zod`, `@anthropic-ai/sdk`, 
 5. **Clients / Deals / Meetings / Proposals / Contracts / Projects / Tasks / Time / Chat / Notes & OKRs / Expenses**: full create, edit, delete, search and CSV export, with validated forms.
 6. **AI Assistant**: ask *"Am I missing any FIRAs?"* or *"Will I run short of cash?"*. Only aggregated numbers are sent.
 7. **Settings**: GSTIN, state and LUT (these drive tax treatment); export, import or reset the workspace.
+
+### Screenshots
+
+| Landing page | Dashboard |
+|---|---|
+| ![Landing page](docs/screenshots/landing.png) | ![Dashboard with KPIs, alerts and forecast](docs/screenshots/dashboard.png) |
+| **Export compliance** | **Invoices** |
+| ![Compliance score, FIRA tracker and payout comparator](docs/screenshots/compliance.png) | ![Invoices with AI drafting and follow-ups](docs/screenshots/invoices.png) |
+| **Financials** | |
+| ![Financials and cash-flow forecast](docs/screenshots/financials.png) | |
 
 ### Sample input → output
 | Input | Output |
@@ -130,10 +142,19 @@ Semantic landmarks with a skip link. Every input has a label, with `aria-invalid
 ## 9. Testing
 
 ```bash
-npm test          # 47 Vitest tests
+npm test          # 58 Vitest tests (unit, API, UI and accessibility)
 npm run check     # typecheck + lint + tests
 ```
-Coverage: GST treatment (all 5 paths, invalid input), FIRA and Rule 96A states, payout maths and ranking, purpose codes, financial-year numbering, FX realisation, cash-flow forecast edge cases, project health, follow-up ranking and tone, zod schema rejection (bad emails, `javascript:` links, oversized fields), compliance score, automations, IST timezone conversion, PII redaction, CSV injection, the rule-based AI fallbacks, the rate limiter, and the `/api/assistant` route (happy path, malformed JSON, unknown mode, oversized input, rate limiting).
+Every push runs **GitHub Actions CI** (`.github/workflows/ci.yml`): type-check, lint, all tests and a production build.
+
+| Suite | What it covers |
+|---|---|
+| `gst`, `fira`, `payout` | All 5 GST treatments, invalid input, FIRA and Rule 96A states, payout maths and ranking, purpose codes |
+| `finance`, `collections` | Financial-year numbering, FX realisation, cash-flow forecast edge cases, project health, follow-up ranking and reminder tone |
+| `workspace` | zod schema rejection (bad emails, `javascript:` links, oversized fields), compliance score, automations, timezone conversion, PII redaction, CSV injection, and a check that no client name or email reaches the AI summary |
+| `assistant` | Rule-based AI fallbacks, the rate limiter, and the `/api/assistant` route (happy path, malformed JSON, unknown mode, oversized input, HTTP 429) |
+| `ui` (jsdom + Testing Library) | Accessible form fields, the landing page, dashboard KPIs and alerts, the client create → validate → search workflow, and the payout comparator re-ranking live |
+| Accessibility (axe-core) | Automated WCAG 2.1 A/AA audit of the landing, dashboard, clients and compliance pages: **0 violations** (colour contrast checked manually, since jsdom has no layout) |
 
 ## 10. Running locally
 
