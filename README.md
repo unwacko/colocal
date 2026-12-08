@@ -1,6 +1,6 @@
 # CoLocal: work locally, bill globally, stay compliant
 
-**Live app:** _LIVE_URL_  ·  **Vertical:** Industries (business growth, workflow automation, business analytics, intelligent decision-making)
+**Live app:** https://colocal-india.netlify.app  ·  **Vertical:** Industries (business growth, workflow automation, business analytics, intelligent decision-making)
 
 CoLocal is a single workspace for Indian freelancers, studios and small agencies that serve **foreign clients**. It combines a CRM, deal pipeline, meetings, proposals, contracts with e-signature, projects, tasks, time tracking, team chat, notes and OKRs, expenses, financials, automations and an AI assistant. Around them sits an **export-of-services compliance engine** that general business tools don't have: LUT-aware invoices, FIRA tracking, the one-year payment rule, RBI purpose codes, FX realisation and a payout-route cost comparator.
 
@@ -88,7 +88,7 @@ A day-by-day projection over 60 days. Each open invoice is expected on *due date
 | Storage | Browser localStorage (local-first) with JSON export/import | Client financial data never leaves the device |
 | Tests | **Vitest** (47 tests) | Fast unit and API-route tests |
 | Charts | Hand-written SVG with screen-reader data tables | No chart library in the bundle |
-| Hosting | Vercel | Zero-config Next.js hosting |
+| Hosting | Netlify | Next.js runtime with serverless API routes |
 
 Runtime dependencies: `next`, `react`, `react-dom`, `zod`, `@anthropic-ai/sdk`, `server-only`. Nothing else.
 
@@ -146,7 +146,7 @@ npm run build && npm start   # production build
 ```
 Requires Node 20+. Without an API key, every feature works using the rule-based engine.
 
-**Deploy (Vercel):** import the GitHub repo at vercel.com/new (framework auto-detected) and optionally add `ANTHROPIC_API_KEY` and `AI_MODEL` as environment variables.
+**Deploy (Netlify):** connect the GitHub repo at app.netlify.com (settings come from `netlify.toml`) and optionally add `ANTHROPIC_API_KEY` and `AI_MODEL` as environment variables.
 
 ## 11. Assumptions & limitations
 
