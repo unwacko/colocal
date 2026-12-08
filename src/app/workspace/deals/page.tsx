@@ -9,7 +9,14 @@ import { formatMoney, titleCase } from "@/lib/format";
 import { clientName } from "@/lib/selectors";
 
 /** Win probability per stage, used for the weighted pipeline value. */
-const STAGE_PROBABILITY: Record<Deal["stage"], number> = { lead: 0.1, qualified: 0.25, proposal: 0.5, negotiation: 0.75, won: 1, lost: 0 };
+const STAGE_PROBABILITY: Record<Deal["stage"], number> = {
+  lead: 0.1,
+  qualified: 0.25,
+  proposal: 0.5,
+  negotiation: 0.75,
+  won: 1,
+  lost: 0,
+};
 
 export default function DealsPage() {
   return (
@@ -18,7 +25,15 @@ export default function DealsPage() {
       title="Deals"
       singular="Deal"
       description="Your sales pipeline by stage, with probability-weighted value per currency."
-      newItem={(d) => ({ id: newId("d"), title: "", clientId: d.clients[0]?.id ?? "", value: 0, currency: "USD", stage: "lead", expectedClose: addDays(todayISO(), 30) })}
+      newItem={(d) => ({
+        id: newId("d"),
+        title: "",
+        clientId: d.clients[0]?.id ?? "",
+        value: 0,
+        currency: "USD",
+        stage: "lead",
+        expectedClose: addDays(todayISO(), 30),
+      })}
       headerExtra={(d) => (
         <div className="mb-5 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {DEAL_STAGES.map((stage) => {
@@ -43,10 +58,37 @@ export default function DealsPage() {
       ]}
       sort={(a, b) => DEAL_STAGES.indexOf(a.stage) - DEAL_STAGES.indexOf(b.stage)}
       columns={[
-        { header: "Deal", value: (x) => x.title, render: (x, d) => (<div><p className="font-medium">{x.title}</p><p className="text-xs text-muted">{clientName(d, x.clientId)}</p></div>) },
-        { header: "Stage", value: (x) => x.stage, render: (x) => <Badge tone={x.stage === "won" ? "ok" : x.stage === "lost" ? "critical" : "neutral"}>{titleCase(x.stage)}</Badge> },
-        { header: "Value", value: (x) => x.value, render: (x) => formatMoney(x.value, x.currency), align: "right" },
-        { header: "Weighted", value: (x) => x.value * STAGE_PROBABILITY[x.stage], render: (x) => formatMoney(x.value * STAGE_PROBABILITY[x.stage], x.currency), align: "right" },
+        {
+          header: "Deal",
+          value: (x) => x.title,
+          render: (x, d) => (
+            <div>
+              <p className="font-medium">{x.title}</p>
+              <p className="text-xs text-muted">{clientName(d, x.clientId)}</p>
+            </div>
+          ),
+        },
+        {
+          header: "Stage",
+          value: (x) => x.stage,
+          render: (x) => (
+            <Badge tone={x.stage === "won" ? "ok" : x.stage === "lost" ? "critical" : "neutral"}>
+              {titleCase(x.stage)}
+            </Badge>
+          ),
+        },
+        {
+          header: "Value",
+          value: (x) => x.value,
+          render: (x) => formatMoney(x.value, x.currency),
+          align: "right",
+        },
+        {
+          header: "Weighted",
+          value: (x) => x.value * STAGE_PROBABILITY[x.stage],
+          render: (x) => formatMoney(x.value * STAGE_PROBABILITY[x.stage], x.currency),
+          align: "right",
+        },
         { header: "Close", value: (x) => x.expectedClose },
       ]}
     />

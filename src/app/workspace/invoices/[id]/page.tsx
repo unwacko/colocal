@@ -24,10 +24,18 @@ export default function InvoiceView() {
   return (
     <div>
       <div className="no-print mb-4 flex gap-2">
-        <Link href="/workspace/invoices" className="rounded-lg border border-line bg-white px-3.5 py-2 text-sm">← Back</Link>
+        <Link
+          href="/workspace/invoices"
+          className="rounded-lg border border-line bg-white px-3.5 py-2 text-sm"
+        >
+          ← Back
+        </Link>
         <Button onClick={() => window.print()}>Print / Save PDF</Button>
       </div>
-      <article className="rounded-2xl border border-line bg-white p-8 sm:p-12" aria-label={`Invoice ${inv.number}`}>
+      <article
+        className="rounded-2xl border border-line bg-white p-8 sm:p-12"
+        aria-label={`Invoice ${inv.number}`}
+      >
         <header className="flex flex-wrap justify-between gap-6">
           <div>
             <p className="font-display text-4xl">{foreign ? "Export Invoice" : "Tax Invoice"}</p>
@@ -46,7 +54,10 @@ export default function InvoiceView() {
             <p className="text-xs uppercase tracking-wide text-muted">Bill to</p>
             <p className="font-medium">{client?.company || client?.name}</p>
             <p>{client?.name}</p>
-            <p>{client?.state ? `${client.state}, ` : ""}{client?.country}</p>
+            <p>
+              {client?.state ? `${client.state}, ` : ""}
+              {client?.country}
+            </p>
           </div>
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">Dates</p>
@@ -62,7 +73,20 @@ export default function InvoiceView() {
         <table className="mt-8 w-full text-sm">
           <caption className="sr-only">Line items</caption>
           <thead className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
-            <tr><th scope="col" className="py-2">Description</th><th scope="col" className="py-2 text-right">Qty</th><th scope="col" className="py-2 text-right">Rate</th><th scope="col" className="py-2 text-right">Amount</th></tr>
+            <tr>
+              <th scope="col" className="py-2">
+                Description
+              </th>
+              <th scope="col" className="py-2 text-right">
+                Qty
+              </th>
+              <th scope="col" className="py-2 text-right">
+                Rate
+              </th>
+              <th scope="col" className="py-2 text-right">
+                Amount
+              </th>
+            </tr>
           </thead>
           <tbody>
             {inv.lines.map((l, i) => (
@@ -70,17 +94,42 @@ export default function InvoiceView() {
                 <td className="py-2">{l.description}</td>
                 <td className="py-2 text-right tabular-nums">{l.quantity}</td>
                 <td className="py-2 text-right tabular-nums">{formatMoney(l.rate, inv.currency)}</td>
-                <td className="py-2 text-right tabular-nums">{formatMoney(l.quantity * l.rate, inv.currency)}</td>
+                <td className="py-2 text-right tabular-nums">
+                  {formatMoney(l.quantity * l.rate, inv.currency)}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
         <dl className="ml-auto mt-4 w-full max-w-xs space-y-1 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatMoney(t.subtotal, inv.currency)}</dd></div>
-          {t.taxLines.map((x) => (<div key={x.label} className="flex justify-between"><dt>{x.label} @ {Math.round(x.rate * 100)}%</dt><dd className="tabular-nums">{formatMoney(x.amount, inv.currency)}</dd></div>))}
-          {t.treatment === "export-lut" && <div className="flex justify-between"><dt>IGST @ 0% (LUT)</dt><dd>{formatMoney(0, inv.currency)}</dd></div>}
-          <div className="flex justify-between border-t border-line pt-1 text-base font-semibold"><dt>Total</dt><dd className="tabular-nums">{formatMoney(t.total, inv.currency)}</dd></div>
-          {inv.currency !== "INR" && <div className="flex justify-between text-xs text-muted"><dt>INR equivalent @ {inv.fxRateAtInvoice}</dt><dd>{formatINR(t.totalInr)}</dd></div>}
+          <div className="flex justify-between">
+            <dt>Subtotal</dt>
+            <dd className="tabular-nums">{formatMoney(t.subtotal, inv.currency)}</dd>
+          </div>
+          {t.taxLines.map((x) => (
+            <div key={x.label} className="flex justify-between">
+              <dt>
+                {x.label} @ {Math.round(x.rate * 100)}%
+              </dt>
+              <dd className="tabular-nums">{formatMoney(x.amount, inv.currency)}</dd>
+            </div>
+          ))}
+          {t.treatment === "export-lut" && (
+            <div className="flex justify-between">
+              <dt>IGST @ 0% (LUT)</dt>
+              <dd>{formatMoney(0, inv.currency)}</dd>
+            </div>
+          )}
+          <div className="flex justify-between border-t border-line pt-1 text-base font-semibold">
+            <dt>Total</dt>
+            <dd className="tabular-nums">{formatMoney(t.total, inv.currency)}</dd>
+          </div>
+          {inv.currency !== "INR" && (
+            <div className="flex justify-between text-xs text-muted">
+              <dt>INR equivalent @ {inv.fxRateAtInvoice}</dt>
+              <dd>{formatINR(t.totalInr)}</dd>
+            </div>
+          )}
         </dl>
         {t.declaration && <p className="mt-8 rounded-lg bg-paper p-3 text-sm">{t.declaration}</p>}
       </article>

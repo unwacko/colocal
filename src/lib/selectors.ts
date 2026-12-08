@@ -13,7 +13,10 @@ export function projectName(data: WorkspaceData, id: string | undefined): string
 }
 
 export function invoiceTotals(data: WorkspaceData, inv: Invoice): InvoiceTotals {
-  const client = data.clients.find((c) => c.id === inv.clientId) ?? { country: "India", state: data.profile.state };
+  const client = data.clients.find((c) => c.id === inv.clientId) ?? {
+    country: "India",
+    state: data.profile.state,
+  };
   return computeInvoiceTotals(inv, data.profile, client);
 }
 

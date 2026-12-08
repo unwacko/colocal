@@ -9,7 +9,10 @@ const clients = createSeedData("2026-12-08").clients;
 
 describe("rule-based invoice drafting", () => {
   it("extracts hourly lines, client, currency and payment terms", () => {
-    const d = ruleBasedInvoiceDraft("Hi, please bill Northwind Labs for 32 hours at $45 for the API sprint. Net 30.", clients);
+    const d = ruleBasedInvoiceDraft(
+      "Hi, please bill Northwind Labs for 32 hours at $45 for the API sprint. Net 30.",
+      clients,
+    );
     expect(d.clientId).toBe("c1");
     expect(d.currency).toBe("USD");
     expect(d.lines).toEqual([{ description: "Professional services (hourly)", quantity: 32, rate: 45 }]);
@@ -57,10 +60,20 @@ describe("POST /api/assistant (no API key → rules engine)", () => {
     delete process.env.ANTHROPIC_API_KEY;
   });
   const call = (body: unknown, ip = `10.0.0.${Math.floor(Math.random() * 250)}`) =>
-    POST(new Request("http://localhost/api/assistant", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip }, body: typeof body === "string" ? body : JSON.stringify(body) }));
+    POST(
+      new Request("http://localhost/api/assistant", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": ip },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    );
 
   it("drafts an invoice and redacts personal data", async () => {
-    const res = await call({ mode: "invoice-draft", text: "Bill Northwind 10 hours at $50, reach me at emily@northwind.example", clients });
+    const res = await call({
+      mode: "invoice-draft",
+      text: "Bill Northwind 10 hours at $50, reach me at emily@northwind.example",
+      clients,
+    });
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.engine).toBe("rules");

@@ -21,10 +21,34 @@ export interface PayoutChannel {
 }
 
 export const DEFAULT_CHANNELS: PayoutChannel[] = [
-  { id: "swift", name: "Bank SWIFT wire", fixedFee: 25, percentFee: 0, fxMarkup: 0.015, inrCharges: 500, issuesFira: true },
+  {
+    id: "swift",
+    name: "Bank SWIFT wire",
+    fixedFee: 25,
+    percentFee: 0,
+    fxMarkup: 0.015,
+    inrCharges: 500,
+    issuesFira: true,
+  },
   { id: "wise", name: "Wise", fixedFee: 0, percentFee: 0.006, fxMarkup: 0, inrCharges: 0, issuesFira: true },
-  { id: "payoneer", name: "Payoneer", fixedFee: 0, percentFee: 0, fxMarkup: 0.02, inrCharges: 0, issuesFira: true },
-  { id: "paypal", name: "PayPal", fixedFee: 0.3, percentFee: 0.044, fxMarkup: 0.03, inrCharges: 0, issuesFira: true },
+  {
+    id: "payoneer",
+    name: "Payoneer",
+    fixedFee: 0,
+    percentFee: 0,
+    fxMarkup: 0.02,
+    inrCharges: 0,
+    issuesFira: true,
+  },
+  {
+    id: "paypal",
+    name: "PayPal",
+    fixedFee: 0.3,
+    percentFee: 0.044,
+    fxMarkup: 0.03,
+    inrCharges: 0,
+    issuesFira: true,
+  },
   { id: "skydo", name: "Skydo", fixedFee: 19, percentFee: 0, fxMarkup: 0, inrCharges: 0, issuesFira: true },
 ];
 

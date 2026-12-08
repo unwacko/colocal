@@ -60,13 +60,15 @@ export function ruleBasedInvoiceDraft(
   const lines: DraftLine[] = [];
 
   // "40 hours at $50", "40 hrs @ 50/hr"
-  const hourly = /(\d+(?:\.\d+)?)\s*(?:hours|hrs|hr|h)\b[^\d]{0,12}?(?:at|@|x|×)\s*[^\d\s]{0,3}\s*([\d,]+(?:\.\d+)?)/gi;
+  const hourly =
+    /(\d+(?:\.\d+)?)\s*(?:hours|hrs|hr|h)\b[^\d]{0,12}?(?:at|@|x|×)\s*[^\d\s]{0,3}\s*([\d,]+(?:\.\d+)?)/gi;
   for (const m of text.matchAll(hourly)) {
     lines.push({ description: "Professional services (hourly)", quantity: num(m[1]), rate: num(m[2]) });
   }
   if (lines.length === 0) {
     // "$4,500", "USD 1200", "1,200 EUR"
-    const amount = /(?:[$€£₹]\s*|\b(?:USD|EUR|GBP|INR|AUD|CAD|SGD|AED)\s*)([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:USD|EUR|GBP|INR|AUD|CAD|SGD|AED)\b/gi;
+    const amount =
+      /(?:[$€£₹]\s*|\b(?:USD|EUR|GBP|INR|AUD|CAD|SGD|AED)\s*)([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:USD|EUR|GBP|INR|AUD|CAD|SGD|AED)\b/gi;
     for (const m of text.matchAll(amount)) {
       const value = num(m[1] ?? m[2] ?? "0");
       if (value > 0) lines.push({ description: "Professional services", quantity: 1, rate: value });
@@ -80,7 +82,9 @@ export function ruleBasedInvoiceDraft(
     serviceType,
     dueInDays: net ? Math.min(120, num(net[1])) : 15,
     lines: lines.slice(0, 10),
-    notes: lines.length ? "Drafted with rule-based parsing. Please review the amounts." : "No amounts found: add line items manually.",
+    notes: lines.length
+      ? "Drafted with rule-based parsing. Please review the amounts."
+      : "No amounts found: add line items manually.",
   };
 }
 
@@ -111,7 +115,8 @@ export function ruleBasedAnswer(question: string, s: WorkspaceSummary): string {
       : "Every paid export invoice has a FIRA on file.";
   }
   if (/lut|undertaking|igst|zero.?rated/.test(q)) {
-    if (s.lutDaysLeft === null) return "No LUT is recorded. Without one, export invoices must charge 18% IGST. File GST RFD-11 on the GST portal and add the ARN in Settings.";
+    if (s.lutDaysLeft === null)
+      return "No LUT is recorded. Without one, export invoices must charge 18% IGST. File GST RFD-11 on the GST portal and add the ARN in Settings.";
     return s.lutDaysLeft < 0
       ? `Your LUT expired ${-s.lutDaysLeft} days ago. Renew it before raising more export invoices, or they will need IGST.`
       : `Your LUT is valid for ${s.lutDaysLeft} more days. Export invoices are zero-rated with the LUT declaration printed automatically.`;

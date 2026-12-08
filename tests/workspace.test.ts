@@ -16,7 +16,12 @@ describe("schemas", () => {
   });
 
   it("rejects invalid invoices with field-level messages", () => {
-    const inv = { ...createSeedData(today).invoices[0], lines: [], dueDate: "2020-01-01", fxRateAtInvoice: -1 };
+    const inv = {
+      ...createSeedData(today).invoices[0],
+      lines: [],
+      dueDate: "2020-01-01",
+      fxRateAtInvoice: -1,
+    };
     const r = invoiceSchema.safeParse(inv);
     expect(r.success).toBe(false);
     if (!r.success) {
@@ -48,14 +53,26 @@ describe("compliance health & automations on the demo workspace", () => {
   });
 
   it("penalises an expired LUT and a missing LUT", () => {
-    expect(complianceHealth({ ...data, profile: { ...data.profile, lutValidUntil: "2026-01-01" } }, today).issues.some((i) => i.id === "lut-expired")).toBe(true);
-    expect(complianceHealth({ ...data, profile: { ...data.profile, lutNumber: "" } }, today).issues.some((i) => i.id === "lut-missing")).toBe(true);
+    expect(
+      complianceHealth(
+        { ...data, profile: { ...data.profile, lutValidUntil: "2026-01-01" } },
+        today,
+      ).issues.some((i) => i.id === "lut-expired"),
+    ).toBe(true);
+    expect(
+      complianceHealth({ ...data, profile: { ...data.profile, lutNumber: "" } }, today).issues.some(
+        (i) => i.id === "lut-missing",
+      ),
+    ).toBe(true);
   });
 
   it("fires enabled rules only", () => {
     const alerts = runAutomations(data, today);
     expect(alerts.some((a) => a.ruleId === "a1")).toBe(true);
-    const disabled = runAutomations({ ...data, automations: data.automations.map((a) => ({ ...a, enabled: false })) }, today);
+    const disabled = runAutomations(
+      { ...data, automations: data.automations.map((a) => ({ ...a, enabled: false })) },
+      today,
+    );
     expect(disabled).toHaveLength(0);
   });
 
@@ -81,14 +98,16 @@ describe("utilities", () => {
   });
 
   it("redacts emails, phone numbers and tax IDs", () => {
-    const out = redactSensitive("Mail emily@corp.com or call +1 (415) 555-0199. GSTIN 27ABCDE1234F1Z5, PAN ABCDE1234F. Bill 40 hours at $50");
+    const out = redactSensitive(
+      "Mail emily@corp.com or call +1 (415) 555-0199. GSTIN 27ABCDE1234F1Z5, PAN ABCDE1234F. Bill 40 hours at $50",
+    );
     expect(out).not.toMatch(/emily@|555-0199|27ABCDE1234F1Z5|ABCDE1234F\b/);
     expect(out).toContain("40 hours at $50");
   });
 
   it("escapes CSV and neutralises spreadsheet formulas", () => {
     expect(csvCell('a "quoted", value')).toBe('"a ""quoted"", value"');
-    expect(csvCell("=HYPERLINK(\"x\")")).toMatch(/^"'=/);
+    expect(csvCell('=HYPERLINK("x")')).toMatch(/^"'=/);
     expect(csvCell(-42)).toBe("-42");
     expect(toCsv(["a", "b"], [[1, 2]])).toBe("a,b\r\n1,2");
   });

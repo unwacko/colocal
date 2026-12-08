@@ -16,7 +16,9 @@ export function rateLimit(key: string, limit: number, now = Date.now()): { ok: b
     return { ok: true, retryAfter: 0 };
   }
   b.count += 1;
-  return b.count <= limit ? { ok: true, retryAfter: 0 } : { ok: false, retryAfter: Math.ceil((b.resetAt - now) / 1000) };
+  return b.count <= limit
+    ? { ok: true, retryAfter: 0 }
+    : { ok: false, retryAfter: Math.ceil((b.resetAt - now) / 1000) };
 }
 
 export function clientKey(headers: Headers): string {

@@ -14,7 +14,12 @@ export interface PaidItem {
 }
 
 /** Revenue (cash received) vs expenses per month, oldest first. */
-export function monthlySeries(revenue: PaidItem[], expenses: PaidItem[], today: string, months = 6): MonthPoint[] {
+export function monthlySeries(
+  revenue: PaidItem[],
+  expenses: PaidItem[],
+  today: string,
+  months = 6,
+): MonthPoint[] {
   const keys = lastMonths(today, months);
   const sum = (items: PaidItem[], k: string) =>
     round2(items.filter((i) => monthKey(i.date) === k).reduce((s, i) => s + i.amount, 0));
@@ -103,7 +108,8 @@ export function projectHealth(
   const hoursLogged = round2(totalMinutes / 60);
   const billableValue = round2((billableMinutes / 60) * hourlyRate);
   const budgetUsedPct = budget > 0 ? round2((billableValue / budget) * 100) : 0;
-  const effectiveHourlyRate = hoursLogged > 0 ? round2(Math.min(billableValue, budget || billableValue) / hoursLogged) : 0;
+  const effectiveHourlyRate =
+    hoursLogged > 0 ? round2(Math.min(billableValue, budget || billableValue) / hoursLogged) : 0;
   const status = budgetUsedPct > 100 ? "over-budget" : budgetUsedPct > 80 ? "at-risk" : "on-track";
   return { hoursLogged, billableValue, budgetUsedPct, effectiveHourlyRate, status };
 }

@@ -46,7 +46,14 @@ function evaluate(
         if (!c) return [];
         const s = firaStatus(i, c, today);
         return s.state === "missing" && s.days >= t
-          ? [{ ...base, severity: "warning" as const, message: `FIRA pending for ${i.number} (${s.days} days since payment).`, href: "/workspace/compliance" }]
+          ? [
+              {
+                ...base,
+                severity: "warning" as const,
+                message: `FIRA pending for ${i.number} (${s.days} days since payment).`,
+                href: "/workspace/compliance",
+              },
+            ]
           : [];
       });
     case "lut-expiring": {
@@ -54,16 +61,38 @@ function evaluate(
       if (!lutNumber || !lutValidUntil) return [];
       const left = daysBetween(today, lutValidUntil);
       return left <= t
-        ? [{ ...base, severity: left < 0 ? "critical" : "warning", message: left < 0 ? "Your LUT has expired." : `Your LUT expires in ${left} days.`, href: "/workspace/settings" }]
+        ? [
+            {
+              ...base,
+              severity: left < 0 ? "critical" : "warning",
+              message: left < 0 ? "Your LUT has expired." : `Your LUT expires in ${left} days.`,
+              href: "/workspace/settings",
+            },
+          ]
         : [];
     }
     case "task-overdue":
       return data.tasks
         .filter((k) => k.status !== "done" && daysBetween(k.dueDate, today) >= t)
-        .map((k) => ({ ...base, severity: "info" as const, message: `Task "${k.title}" is past due.`, href: "/workspace/tasks" }));
+        .map((k) => ({
+          ...base,
+          severity: "info" as const,
+          message: `Task "${k.title}" is past due.`,
+          href: "/workspace/tasks",
+        }));
     case "proposal-expiring":
       return data.proposals
-        .filter((p) => p.status === "sent" && daysBetween(today, p.validUntil) <= t && daysBetween(today, p.validUntil) >= 0)
-        .map((p) => ({ ...base, severity: "info" as const, message: `Proposal "${p.title}" expires on ${p.validUntil}: follow up.`, href: "/workspace/proposals" }));
+        .filter(
+          (p) =>
+            p.status === "sent" &&
+            daysBetween(today, p.validUntil) <= t &&
+            daysBetween(today, p.validUntil) >= 0,
+        )
+        .map((p) => ({
+          ...base,
+          severity: "info" as const,
+          message: `Proposal "${p.title}" expires on ${p.validUntil}: follow up.`,
+          href: "/workspace/proposals",
+        }));
   }
 }

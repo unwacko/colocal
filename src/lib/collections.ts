@@ -75,7 +75,9 @@ export function prioritiseFollowUps(
 export function draftReminder(f: FollowUp, senderName: string, amountLabel: string): string {
   const name = f.client.name.split(" ")[0] || f.client.name;
   const when =
-    f.daysOverdue > 0 ? `was due on ${f.invoice.dueDate} (${f.daysOverdue} days ago)` : `is due on ${f.invoice.dueDate}`;
+    f.daysOverdue > 0
+      ? `was due on ${f.invoice.dueDate} (${f.daysOverdue} days ago)`
+      : `is due on ${f.invoice.dueDate}`;
   const body: Record<ReminderTone, string> = {
     gentle: `Hi ${name},\n\nA quick, friendly reminder that invoice ${f.invoice.number} for ${amountLabel} ${when}. Let me know if you need anything from my side to process it.\n\nThanks so much,\n${senderName}`,
     firm: `Hi ${name},\n\nFollowing up on invoice ${f.invoice.number} for ${amountLabel}, which ${when}. Could you confirm when the payment will be released? I've attached the invoice again for convenience.\n\nBest regards,\n${senderName}`,

@@ -33,7 +33,10 @@ export const profileSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .refine((v) => v === "" || /^[0-3][0-9][A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v), "GSTIN must be 15 characters, e.g. 27ABCDE1234F1Z5"),
+    .refine(
+      (v) => v === "" || /^[0-3][0-9][A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v),
+      "GSTIN must be 15 characters, e.g. 27ABCDE1234F1Z5",
+    ),
   state: text(60),
   lutNumber: text(40),
   lutValidUntil: z.union([z.literal(""), isoDate]),
@@ -89,7 +92,11 @@ export const contractSchema = z.object({
   body: required("Contract text", 20000),
   status: z.enum(["draft", "sent", "signed"]),
   signature: z
-    .object({ signerName: required("Signer name", 120), signedAt: z.string(), fingerprint: z.string().length(64) })
+    .object({
+      signerName: required("Signer name", 120),
+      signedAt: z.string(),
+      fingerprint: z.string().length(64),
+    })
     .optional(),
 });
 
@@ -119,7 +126,11 @@ export const timeEntrySchema = z.object({
   projectId: required("Project", 64),
   description: text(300),
   date: isoDate,
-  minutes: z.number().int("Whole minutes only").min(1, "At least 1 minute").max(24 * 60, "Max 24 hours per entry"),
+  minutes: z
+    .number()
+    .int("Whole minutes only")
+    .min(1, "At least 1 minute")
+    .max(24 * 60, "Max 24 hours per entry"),
   billable: z.boolean(),
 });
 
@@ -129,25 +140,30 @@ export const invoiceLineSchema = z.object({
   rate: money,
 });
 
-export const invoiceSchema = z.object({
-  id,
-  number: required("Invoice number", 16),
-  clientId: required("Client", 64),
-  projectId: z.string().max(64).optional(),
-  issueDate: isoDate,
-  dueDate: isoDate,
-  currency,
-  lines: z.array(invoiceLineSchema).min(1, "Add at least one line").max(50),
-  serviceType: z.enum(SERVICE_TYPES),
-  fxRateAtInvoice: z.number().finite().positive("Exchange rate must be above 0").max(10000),
-  status: z.enum(["draft", "sent", "paid", "void"]),
-  paidOn: optionalDate,
-  inrReceived: money.optional(),
-  payoutChannel: z.enum(["swift", "wise", "payoneer", "paypal", "skydo"]).optional(),
-  firaNumber: text(60).optional(),
-  firaDate: optionalDate,
-  remindersSent: z.number().int().min(0).max(100),
-}).refine((inv) => inv.dueDate >= inv.issueDate, { message: "Due date cannot be before the issue date", path: ["dueDate"] });
+export const invoiceSchema = z
+  .object({
+    id,
+    number: required("Invoice number", 16),
+    clientId: required("Client", 64),
+    projectId: z.string().max(64).optional(),
+    issueDate: isoDate,
+    dueDate: isoDate,
+    currency,
+    lines: z.array(invoiceLineSchema).min(1, "Add at least one line").max(50),
+    serviceType: z.enum(SERVICE_TYPES),
+    fxRateAtInvoice: z.number().finite().positive("Exchange rate must be above 0").max(10000),
+    status: z.enum(["draft", "sent", "paid", "void"]),
+    paidOn: optionalDate,
+    inrReceived: money.optional(),
+    payoutChannel: z.enum(["swift", "wise", "payoneer", "paypal", "skydo"]).optional(),
+    firaNumber: text(60).optional(),
+    firaDate: optionalDate,
+    remindersSent: z.number().int().min(0).max(100),
+  })
+  .refine((inv) => inv.dueDate >= inv.issueDate, {
+    message: "Due date cannot be before the issue date",
+    path: ["dueDate"],
+  });
 
 export const expenseSchema = z.object({
   id,
@@ -174,7 +190,13 @@ export const objectiveSchema = z.object({
   title: required("Objective"),
   quarter: required("Quarter", 10),
   keyResults: z
-    .array(z.object({ label: required("Key result"), target: z.number().finite().positive(), current: z.number().finite().min(0) }))
+    .array(
+      z.object({
+        label: required("Key result"),
+        target: z.number().finite().positive(),
+        current: z.number().finite().min(0),
+      }),
+    )
     .max(10),
 });
 

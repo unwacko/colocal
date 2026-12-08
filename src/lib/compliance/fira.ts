@@ -67,5 +67,10 @@ export function firaStatus(
       days: age,
     };
   }
-  return { state: "awaiting-payment", severity: "info", message: `Awaiting payment (${age} days old)`, days: age };
+  return {
+    state: "awaiting-payment",
+    severity: "info",
+    message: `Awaiting payment (${age} days old)`,
+    days: age,
+  };
 }

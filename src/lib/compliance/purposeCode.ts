@@ -17,7 +17,10 @@ const MAP: Record<ServiceType, PurposeCode> = {
   "it-support": { code: "P0804", description: "Repair and maintenance of computer and software" },
   design: { code: "P1099", description: "Other services not included elsewhere" },
   marketing: { code: "P1007", description: "Advertising, trade fair, market research services" },
-  "business-consulting": { code: "P1006", description: "Business and management consultancy and PR services" },
+  "business-consulting": {
+    code: "P1006",
+    description: "Business and management consultancy and PR services",
+  },
   research: { code: "P1008", description: "Research and development services" },
   engineering: { code: "P1009", description: "Architectural, engineering and other technical services" },
   other: { code: "P1099", description: "Other services not included elsewhere" },

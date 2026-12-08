@@ -36,7 +36,13 @@ describe("FX realisation", () => {
 
 describe("cash-flow forecast", () => {
   it("adds inflows on their day and burns expenses daily", () => {
-    const f = cashflowForecast(10000, [{ expectedDate: "2026-12-18", amount: 5000, label: "A" }], 3000, "2026-12-08", 30);
+    const f = cashflowForecast(
+      10000,
+      [{ expectedDate: "2026-12-18", amount: 5000, label: "A" }],
+      3000,
+      "2026-12-08",
+      30,
+    );
     expect(f.points).toHaveLength(31);
     expect(f.points[10].balance).toBeCloseTo(10000 + 5000 - 1000, 5);
     expect(f.endBalance).toBeCloseTo(12000, 5);
@@ -44,14 +50,26 @@ describe("cash-flow forecast", () => {
   });
 
   it("detects the first negative day and treats overdue receivables as tomorrow", () => {
-    const f = cashflowForecast(100, [{ expectedDate: "2026-01-01", amount: 50, label: "late" }], 3000, "2026-12-08", 10);
+    const f = cashflowForecast(
+      100,
+      [{ expectedDate: "2026-01-01", amount: 50, label: "late" }],
+      3000,
+      "2026-12-08",
+      10,
+    );
     expect(f.points[1].balance).toBeCloseTo(50, 5);
     expect(f.firstNegative).toBe("2026-12-10");
     expect(f.lowest.balance).toBeLessThan(0);
   });
 
   it("clamps the horizon and ignores non-positive receivables", () => {
-    const f = cashflowForecast(0, [{ expectedDate: "2026-12-10", amount: -100, label: "bad" }], 0, "2026-12-08", 9999);
+    const f = cashflowForecast(
+      0,
+      [{ expectedDate: "2026-12-10", amount: -100, label: "bad" }],
+      0,
+      "2026-12-08",
+      9999,
+    );
     expect(f.points).toHaveLength(366);
     expect(f.expectedInflow).toBe(0);
   });
@@ -59,7 +77,15 @@ describe("cash-flow forecast", () => {
 
 describe("monthly series & project health", () => {
   it("buckets revenue and expenses by month", () => {
-    const s = monthlySeries([{ date: "2026-12-01", amount: 1000 }, { date: "2026-11-15", amount: 500 }], [{ date: "2026-12-05", amount: 300 }], "2026-12-08", 2);
+    const s = monthlySeries(
+      [
+        { date: "2026-12-01", amount: 1000 },
+        { date: "2026-11-15", amount: 500 },
+      ],
+      [{ date: "2026-12-05", amount: 300 }],
+      "2026-12-08",
+      2,
+    );
     expect(s).toEqual([
       { month: "2026-11", revenue: 500, expenses: 0, profit: 500 },
       { month: "2026-12", revenue: 1000, expenses: 300, profit: 700 },

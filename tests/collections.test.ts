@@ -15,8 +15,16 @@ describe("collections", () => {
   });
 
   it("computes a client's average payment delay from paid invoices", () => {
-    const inv = (due: string, paid: string): Invoice => ({ ...createSeedData(today).invoices[0], clientId: "x", status: "paid", dueDate: due, paidOn: paid });
-    expect(clientAverageDelay("x", [inv("2026-11-01", "2026-11-11"), inv("2026-10-01", "2026-09-28")])).toBe(5);
+    const inv = (due: string, paid: string): Invoice => ({
+      ...createSeedData(today).invoices[0],
+      clientId: "x",
+      status: "paid",
+      dueDate: due,
+      paidOn: paid,
+    });
+    expect(clientAverageDelay("x", [inv("2026-11-01", "2026-11-11"), inv("2026-10-01", "2026-09-28")])).toBe(
+      5,
+    );
     expect(clientAverageDelay("nobody", [])).toBe(0);
   });
 

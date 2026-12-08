@@ -28,7 +28,15 @@ export function Button({
   );
 }
 
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -40,7 +48,17 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function Card({ title, children, className = "", action }: { title?: string; children: ReactNode; className?: string; action?: ReactNode }) {
+export function Card({
+  title,
+  children,
+  className = "",
+  action,
+}: {
+  title?: string;
+  children: ReactNode;
+  className?: string;
+  action?: ReactNode;
+}) {
   return (
     <section className={`rounded-2xl border border-line bg-white p-5 ${className}`} aria-label={title}>
       {(title || action) && (
@@ -54,7 +72,17 @@ export function Card({ title, children, className = "", action }: { title?: stri
   );
 }
 
-export function Stat({ label, value, hint, tone = "neutral" }: { label: string; value: string; hint?: string; tone?: "neutral" | "good" | "bad" }) {
+export function Stat({
+  label,
+  value,
+  hint,
+  tone = "neutral",
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  tone?: "neutral" | "good" | "bad";
+}) {
   const toneClass = tone === "good" ? "text-emerald-700" : tone === "bad" ? "text-red-700" : "text-ink";
   return (
     <div className="rounded-2xl border border-line bg-white p-5">
@@ -74,7 +102,13 @@ const BADGE: Record<string, string> = {
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof BADGE; children: ReactNode }) {
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${BADGE[tone]}`}>{children}</span>;
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${BADGE[tone]}`}
+    >
+      {children}
+    </span>
+  );
 }
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
@@ -96,14 +130,36 @@ interface FieldBase {
 }
 
 export function TextField({
-  label, error, hint, value, onChange, type = "text", required, placeholder, step, min,
-}: FieldBase & { value: string | number; onChange: (v: string) => void; type?: string; required?: boolean; placeholder?: string; step?: string; min?: string }) {
+  label,
+  error,
+  hint,
+  value,
+  onChange,
+  type = "text",
+  required,
+  placeholder,
+  step,
+  min,
+}: FieldBase & {
+  value: string | number;
+  onChange: (v: string) => void;
+  type?: string;
+  required?: boolean;
+  placeholder?: string;
+  step?: string;
+  min?: string;
+}) {
   const id = useId();
   const describedBy = [error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-medium text-ink">
-        {label} {required && <span aria-hidden="true" className="text-red-600">*</span>}
+        {label}{" "}
+        {required && (
+          <span aria-hidden="true" className="text-red-600">
+            *
+          </span>
+        )}
       </label>
       <input
         id={id}
@@ -118,18 +174,46 @@ export function TextField({
         onChange={(e) => onChange(e.target.value)}
         className={inputClass}
       />
-      {hint && !error && <p id={`${id}-hint`} className="mt-1 text-xs text-muted">{hint}</p>}
-      {error && <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-red-700">{error}</p>}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-red-700">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-export function TextArea({ label, error, hint, value, onChange, rows = 4, required, placeholder }: FieldBase & { value: string; onChange: (v: string) => void; rows?: number; required?: boolean; placeholder?: string }) {
+export function TextArea({
+  label,
+  error,
+  hint,
+  value,
+  onChange,
+  rows = 4,
+  required,
+  placeholder,
+}: FieldBase & {
+  value: string;
+  onChange: (v: string) => void;
+  rows?: number;
+  required?: boolean;
+  placeholder?: string;
+}) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-medium text-ink">
-        {label} {required && <span aria-hidden="true" className="text-red-600">*</span>}
+        {label}{" "}
+        {required && (
+          <span aria-hidden="true" className="text-red-600">
+            *
+          </span>
+        )}
       </label>
       <textarea
         id={id}
@@ -142,20 +226,43 @@ export function TextArea({ label, error, hint, value, onChange, rows = 4, requir
         onChange={(e) => onChange(e.target.value)}
         className={inputClass}
       />
-      {hint && !error && <p id={`${id}-hint`} className="mt-1 text-xs text-muted">{hint}</p>}
-      {error && <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-red-700">{error}</p>}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-red-700">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
 export function SelectField({
-  label, error, value, onChange, options, required,
-}: FieldBase & { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; required?: boolean }) {
+  label,
+  error,
+  value,
+  onChange,
+  options,
+  required,
+}: FieldBase & {
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+  required?: boolean;
+}) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-medium text-ink">
-        {label} {required && <span aria-hidden="true" className="text-red-600">*</span>}
+        {label}{" "}
+        {required && (
+          <span aria-hidden="true" className="text-red-600">
+            *
+          </span>
+        )}
       </label>
       <select
         id={id}
@@ -167,20 +274,42 @@ export function SelectField({
         className={inputClass}
       >
         {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
         ))}
       </select>
-      {error && <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-red-700">{error}</p>}
+      {error && (
+        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-red-700">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-export function Checkbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+export function Checkbox({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   const id = useId();
   return (
     <div className="flex items-center gap-2">
-      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 rounded border-line accent-[var(--color-accent)]" />
-      <label htmlFor={id} className="text-sm text-ink">{label}</label>
+      <input
+        id={id}
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-4 w-4 rounded border-line accent-[var(--color-accent)]"
+      />
+      <label htmlFor={id} className="text-sm text-ink">
+        {label}
+      </label>
     </div>
   );
 }

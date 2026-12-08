@@ -91,7 +91,7 @@ describe("Export compliance page", () => {
     const best = () => screen.getByRole("status").textContent ?? "";
     expect(best()).toMatch(/puts the most in your account/);
     // Make Wise very expensive: it must no longer be the recommended route.
-    fireEvent.change(screen.getByLabelText("Wise percentFee"), { target: { value: "50" } });
+    fireEvent.change(screen.getByLabelText("Wise percent fee"), { target: { value: "50" } });
     expect(best()).not.toMatch(/^Wise/);
   });
 

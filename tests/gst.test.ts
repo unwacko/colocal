@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { computeInvoiceTotals, determineTreatment, isLutValid, isValidGstinFormat, LUT_DECLARATION } from "@/lib/compliance/gst";
+import {
+  computeInvoiceTotals,
+  determineTreatment,
+  isLutValid,
+  isValidGstinFormat,
+  LUT_DECLARATION,
+} from "@/lib/compliance/gst";
 import { createSeedData } from "@/lib/seed";
 
 const profile = createSeedData("2026-12-08").profile; // Maharashtra, LUT valid until 2026-12-28
 const usClient = { country: "United States", state: "" };
-const base = { lines: [{ description: "Dev", quantity: 10, rate: 50 }], currency: "USD" as const, fxRateAtInvoice: 90, issueDate: "2026-12-08" };
+const base = {
+  lines: [{ description: "Dev", quantity: 10, rate: 50 }],
+  currency: "USD" as const,
+  fxRateAtInvoice: 90,
+  issueDate: "2026-12-08",
+};
 
 describe("GST treatment", () => {
   it("zero-rates exports when the LUT is valid on the invoice date", () => {
@@ -44,7 +55,11 @@ describe("GST treatment", () => {
   });
 
   it("ignores negative quantities and rates instead of producing negative totals", () => {
-    const t = computeInvoiceTotals({ ...base, lines: [{ description: "x", quantity: -5, rate: 100 }] }, profile, usClient);
+    const t = computeInvoiceTotals(
+      { ...base, lines: [{ description: "x", quantity: -5, rate: 100 }] },
+      profile,
+      usClient,
+    );
     expect(t.subtotal).toBe(0);
   });
 

@@ -14,10 +14,20 @@ export default function ExpensesPage() {
       title="Expenses"
       singular="Expense"
       description="Business expenses in INR. They feed into profit, cash-flow forecasts and project costs."
-      newItem={() => ({ id: newId("e"), date: todayISO(), vendor: "", category: "software", amount: 0, note: "" })}
+      newItem={() => ({
+        id: newId("e"),
+        date: todayISO(),
+        vendor: "",
+        category: "software",
+        amount: 0,
+        note: "",
+      })}
       sort={(a, b) => b.date.localeCompare(a.date)}
       headerExtra={(d) => {
-        const byCat = EXPENSE_CATEGORIES.map((c) => ({ c, total: d.expenses.filter((e) => e.category === c).reduce((s, e) => s + e.amount, 0) })).filter((x) => x.total > 0);
+        const byCat = EXPENSE_CATEGORIES.map((c) => ({
+          c,
+          total: d.expenses.filter((e) => e.category === c).reduce((s, e) => s + e.amount, 0),
+        })).filter((x) => x.total > 0);
         return (
           <div className="mb-5 flex flex-wrap gap-2">
             {byCat.map((x) => (
@@ -31,13 +41,33 @@ export default function ExpensesPage() {
       fields={[
         { name: "vendor", label: "Vendor", kind: "text", required: true },
         { name: "date", label: "Date", kind: "date", required: true },
-        { name: "category", label: "Category", kind: "select", options: enumOptions(EXPENSE_CATEGORIES, titleCase) },
+        {
+          name: "category",
+          label: "Category",
+          kind: "select",
+          options: enumOptions(EXPENSE_CATEGORIES, titleCase),
+        },
         { name: "amount", label: "Amount (₹)", kind: "number", required: true },
-        { name: "projectId", label: "Project (optional)", kind: "select", options: projectOptions, optional: true },
+        {
+          name: "projectId",
+          label: "Project (optional)",
+          kind: "select",
+          options: projectOptions,
+          optional: true,
+        },
         { name: "note", label: "Note", kind: "text" },
       ]}
       columns={[
-        { header: "Vendor", value: (e) => e.vendor, render: (e) => (<div><p className="font-medium">{e.vendor}</p>{e.note && <p className="text-xs text-muted">{e.note}</p>}</div>) },
+        {
+          header: "Vendor",
+          value: (e) => e.vendor,
+          render: (e) => (
+            <div>
+              <p className="font-medium">{e.vendor}</p>
+              {e.note && <p className="text-xs text-muted">{e.note}</p>}
+            </div>
+          ),
+        },
         { header: "Date", value: (e) => e.date },
         { header: "Category", value: (e) => titleCase(e.category) },
         { header: "Project", value: (e, d) => (e.projectId ? projectName(d, e.projectId) : "—") },
